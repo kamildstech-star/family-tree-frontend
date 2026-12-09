@@ -8,7 +8,7 @@ import { lifeDates, memberUrl, treeUrl } from '../lib/presentation'
 import type { Branch, Person, Shared } from '../lib/types'
 const FamilyChartCanvas = defineAsyncComponent(() => import('../components/FamilyChartCanvas.vue'))
 type Mode = 'tree'|'grid'|'list'
-const props = defineProps<{branch:Branch;view:Mode;maxDepth:number}>()
+const props = defineProps<{branch:Branch;view:Mode;maxDepth:number;includePartners?:boolean}>()
 const page = usePage<Shared>()
 const selectedId = ref(props.branch.rootPersonId), loading = ref(false), failed = ref(false)
 const root = computed(() => props.branch.persons.find(p => p.id === props.branch.rootPersonId))
@@ -35,9 +35,9 @@ const related = computed(() => {
   }
   return result
 })
-function change(args: Partial<{view:Mode; scope:Branch['scope']; depth:number}> = {}) {
+function change(args: Partial<{view:Mode; scope:Branch['scope']; depth:number; include_partners:number}> = {}) {
   failed.value = false
-  const settings = {view:props.view,scope:props.branch.scope,depth:props.branch.depth,...args}
+  const settings = {view:props.view,scope:props.branch.scope,depth:props.branch.depth,include_partners:props.includePartners === false ? 0 : 1,...args}
   router.get(treeUrl(props.branch.rootPersonId),settings,{preserveState:true,preserveScroll:true,
     onStart:()=>{loading.value=true},onFinish:()=>{loading.value=false},onError:()=>{failed.value=true},
   })
@@ -54,6 +54,7 @@ function status(person:Person) {
       <nav class="view-switcher" aria-label="Branch view"><button v-for="option in viewOptions" :key="option.key" type="button" :aria-pressed="view === option.key" @click="change({view:option.key})"><component :is="option.icon" :size="16"/>{{ option.label }}</button></nav>
       <label class="field">Scope<select :value="branch.scope" :disabled="loading" @change="change({scope:($event.target as HTMLSelectElement).value as Branch['scope']})"><option value="descendants">Descendants</option><option value="ancestors">Ancestors</option></select></label>
       <label class="field">Depth<select :value="branch.depth" :disabled="loading" @change="change({depth:Number(($event.target as HTMLSelectElement).value)})"><option v-for="level in maxDepth || 8" :key="level" :value="level">{{ level }} {{ level === 1 ? 'generation' : 'generations' }}</option></select></label>
+      <label class="check"><input type="checkbox" :checked="includePartners !== false" :disabled="loading" @change="change({include_partners:($event.target as HTMLInputElement).checked ? 1 : 0})"> Show Partners &amp; Co-parents</label>
     </div>
     <p v-if="loading" class="notice notice-success mt-3" role="status">Loading branch…</p>
     <div v-if="failed" class="notice notice-error mt-3" role="alert">Could not update this branch. <button class="button button-outline" type="button" @click="change()">Retry</button></div>
@@ -71,7 +72,8 @@ function status(person:Person) {
       </div>
       <aside v-if="selected" class="panel workspace-person" aria-label="Selected Person Details">
         <div class="panel-body stack"><p class="eyebrow">SELECTED PERSON</p><Avatar :person="selected" size="large"/><div><h2>{{ selected.fullName }}</h2><p class="hint mt-1">{{ lifeDates(selected) }}</p></div><span class="tag justify-self-start">{{ status(selected) }}</span>
-          <div v-if="!selected.archivedPlaceholder && !selected.archived" class="row-actions"><Link :href="memberUrl(selected.id)" class="button button-primary">View Profile <ArrowUpRight :size="15"/></Link><Link v-if="page.props.capabilities?.canEdit" :href="memberUrl(selected.id)+'/edit'" class="button button-outline"><Pencil :size="15"/> Edit Profile</Link><Link v-if="page.props.capabilities?.canEdit" :href="memberUrl(selected.id)" class="button button-ghost"><Plus :size="15"/> Add Relative</Link></div>
+          <div v-if="!selected.archivedPlaceholder && !selected.archived" class="row-actions"><Link :href="memberUrl(selected.id)" class="button button-primary">View Profile <ArrowUpRight :size="15"/></Link><Link v-if="page.props.capabilities?.canEdit" :href="memberUrl(selected.id)+'/edit'" class="button button-outline"><Pencil :size="15"/> Edit Profile</Link><Link v-if="page.props.capabilities?.canEdit" :href="memberUrl(selected.id)+'#relative-actions'" class="button button-ghost"><Plus :size="15"/> Add Relative</Link></div>
+          <div v-if="branch.expansion?.some(hint => hint.personId === selectedId && hint.hasMore)" class="stack"><p class="hint">More relatives exist beyond this view.</p><button v-if="branch.depth < maxDepth" type="button" class="button button-outline" @click="change({depth:branch.depth+1})">Expand One Generation</button><Link v-else-if="selected.id !== branch.rootPersonId" :href="treeUrl(selected.id)+'?scope='+branch.scope" class="button button-outline">Open This Branch</Link></div>
           <div><h3>Connections in this view</h3><p v-if="!related.length" class="hint mt-1">None in the returned branch.</p><ul v-else class="workspace-connections"><li v-for="relative in related" :key="relative.label+relative.person.id"><button type="button" @click="selectedId=relative.person.id"><small>{{ relative.label }}</small><strong>{{ relative.person.fullName }}</strong></button></li></ul></div>
         </div>
       </aside>

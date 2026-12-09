@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
+import { Link, usePage } from '@inertiajs/vue3'
 import { ArrowUpRight, Network, Search, Users } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import AppShell from '../layouts/AppShell.vue'
 import Avatar from '../components/Avatar.vue'
 import { lifeDates, treeUrl } from '../lib/presentation'
-import type { Elder, Person } from '../lib/types'
+import type { Elder, Shared } from '../lib/types'
 const props = defineProps<{ elders?: Elder[]; featuredElders?: Elder[]; family?: { displayName?: string; description?: string } }>()
+const page=usePage<Shared>()
 const query = ref('')
 const elders = computed(() => (props.elders || props.featuredElders || []).filter(elder => `${elder.person.fullName} ${elder.title || ''}`.toLowerCase().includes(query.value.trim().toLowerCase())))
 const defaultDepth = (elder: Elder) => elder.defaultDepth ? `?depth=${elder.defaultDepth}` : ''
@@ -14,7 +15,7 @@ const defaultDepth = (elder: Elder) => elder.defaultDepth ? `?depth=${elder.defa
 <template>
   <AppShell title="Family Directory">
     <section class="directory-hero">
-      <div class="hero-copy"><p class="eyebrow"><Network :size="16"/> THE FAMILY ARCHIVE</p><h1>Family Directory</h1><p>{{ family?.description || 'Explore the family one branch at a time. Select a featured elder to see their descendants and connections.' }}</p></div>
+      <div class="hero-copy"><p class="eyebrow"><Network :size="16"/> THE FAMILY ARCHIVE</p><h1>Family Directory</h1><p>{{ family?.description || page.props.family?.description || 'Explore the family one branch at a time. Select a featured elder to see their descendants and connections.' }}</p></div>
       <svg viewBox="0 0 300 160" class="hero-lines" fill="none" role="presentation">
         <path d="M150 26V68M50 119V96Q50 68 78 68H222Q250 68 250 96V119M150 68V119" stroke="currentColor" stroke-width="1.5"/>
         <g stroke="currentColor" stroke-width="1.5"><rect x="121" y="6" width="58" height="24" rx="5"/><rect x="24" y="117" width="52" height="26" rx="5"/><rect x="124" y="117" width="52" height="26" rx="5"/><rect x="224" y="117" width="52" height="26" rx="5"/></g>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3'
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3'
 import { ArrowRight, Network, ShieldCheck } from 'lucide-vue-next'
 import Button from '../../components/Button.vue'
 import FieldError from '../../components/FieldError.vue'
+import type { Shared } from '../../lib/types'
+const page = usePage<Shared>()
 const form = useForm({email:'',password:'',remember:false})
 function submit() { form.post('/login', { onFinish: () => form.reset('password') }) }
 </script>
@@ -22,12 +24,14 @@ function submit() { form.post('/login', { onFinish: () => form.reset('password')
       <div class="auth-form">
         <div class="auth-lock"><ShieldCheck :size="24"/></div><p class="eyebrow">FAMILY WORKSPACE</p>
         <h1>Sign in</h1><p class="muted">Use the account provided by your family administrator.</p>
+        <p v-if="page.props.flash?.success" class="notice notice-success mt-4" role="status">{{ page.props.flash.success }}</p>
         <form class="stack" @submit.prevent="submit">
           <label class="field">Email address<input v-model="form.email" type="email" required autocomplete="username"><FieldError :message="form.errors.email"/></label>
           <label class="field">Password<input v-model="form.password" type="password" required autocomplete="current-password"><FieldError :message="form.errors.password"/></label>
           <label class="check"><input v-model="form.remember" type="checkbox"> Keep me signed in on this device</label>
           <Button type="submit" class="auth-submit" :disabled="form.processing">{{ form.processing ? 'Signing in…' : 'Sign in' }} <ArrowRight :size="18"/></Button>
         </form>
+        <Link href="/forgot-password" class="back-link mt-3">Forgot Password?</Link>
         <div class="auth-help"><ShieldCheck :size="17"/> Account access is managed by your family administrator.</div>
       </div>
     </section>

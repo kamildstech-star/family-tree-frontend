@@ -9,19 +9,20 @@ import Button from '../../components/Button.vue'
 import FieldError from '../../components/FieldError.vue'
 import PhotoUpload from '../../components/PhotoUpload.vue'
 import RelativeDialog, { type RelativeKind } from '../../components/RelativeDialog.vue'
+import RelationshipEdit from '../../components/RelationshipEdit.vue'
 import { formatDate, lifeDates, memberUrl, treeUrl } from '../../lib/presentation'
-import type { Person, Shared } from '../../lib/types'
-type Relative = {id:string;role:'father'|'mother';lineageKind?:string;person:Person}
-type Partner = {id:string;status?:string;person:Person}
+import type { LifeDate, Person, Shared } from '../../lib/types'
+type Relative = {id:string;role:'father'|'mother';lineageKind?:string;sourceNote?:string|null;person:Person}
+type Partner = {id:string;status?:string;notes?:string|null;startDate?:LifeDate|null;endDate?:LifeDate|null;person:Person}
 type Photo = {id:string;url:string;filename?:string;caption?:string}
 const props = defineProps<{person:Person;parents:Relative[];children:Relative[];partners:Partner[];photos:Photo[]}>()
 const page = usePage<Shared>()
 const canEdit = computed(() => !!page.props.capabilities?.canEdit && !props.person.archived)
 const relatives: RelativeKind[] = ['father','mother','grandfather','child','spouse','sibling']
 const groups = computed(() => ([
-  { label:'Parents', items:(props.parents || []).map(x=>({ ...x, subtitle:x.role, unlinkUrl:'/relationships/parents/'+encodeURIComponent(x.id) })) },
-  { label:'Children', items:(props.children || []).map(x=>({ ...x, subtitle:'Child', unlinkUrl:'/relationships/parents/'+encodeURIComponent(x.id) })) },
-  { label:'Partners', items:(props.partners || []).map(x=>({ ...x, subtitle:x.status || 'Partner', unlinkUrl:'/partnerships/'+encodeURIComponent(x.id) })) },
+  { label:'Parents', items:(props.parents || []).map(x=>({ ...x, subtitle:x.role, parentLink:x, partnerLink:undefined, profileIsChild:true, unlinkUrl:'/relationships/parents/'+encodeURIComponent(x.id) })) },
+  { label:'Children', items:(props.children || []).map(x=>({ ...x, subtitle:'Child', parentLink:x, partnerLink:undefined, profileIsChild:false, unlinkUrl:'/relationships/parents/'+encodeURIComponent(x.id) })) },
+  { label:'Partners', items:(props.partners || []).map(x=>({ ...x, subtitle:x.status || 'Partner', parentLink:undefined, partnerLink:x, profileIsChild:false, unlinkUrl:'/partnerships/'+encodeURIComponent(x.id) })) },
 ]))
 const photo = useForm({photo_id:null as string|null})
 const arch = useForm({reason:'',lock_version:props.person.lockVersion})
@@ -71,10 +72,10 @@ function archive() {
       </section>
       <section class="panel">
         <div class="panel-body stack"><h2>Relationships</h2>
-          <div v-if="canEdit" class="relative-actions"><p class="row-actions"><UserRoundPlus :size="18"/> <strong>Add Relative</strong></p><div class="row-actions mt-2"><RelativeDialog v-for="kind in relatives" :key="kind" :person="person" :parents="parents || []" :kind="kind"/></div></div>
+          <div v-if="canEdit" id="relative-actions" class="relative-actions"><p class="row-actions"><UserRoundPlus :size="18"/> <strong>Add Relative</strong></p><div class="row-actions mt-2"><RelativeDialog v-for="kind in relatives" :key="kind" :person="person" :parents="parents || []" :kind="kind"/></div></div>
           <section v-for="group in groups" :key="group.label">
             <h3>{{ group.label }}</h3><p v-if="!group.items.length" class="hint mt-1">None recorded.</p>
-            <ul v-else class="relative-list"><li v-for="relative in group.items" :key="relative.id"><Avatar :person="relative.person" size="small"/><span class="grow min-w-0"><Link v-if="!relative.person.archivedPlaceholder" :href="memberUrl(relative.person.id)" class="member-detail-link">{{ relative.person.fullName }} <ArrowUpRight :size="13"/></Link><strong v-else>Archived Member</strong><small class="hint capitalize block">{{ relative.subtitle }}</small></span><Button v-if="canEdit" variant="ghost" :disabled="linkBusy" :aria-label="'Unlink ' + relative.person.fullName" @click="unlink(relative.unlinkUrl,relative.person.fullName)">Unlink</Button></li></ul>
+            <ul v-else class="relative-list"><li v-for="relative in group.items" :key="relative.id"><Avatar :person="relative.person" size="small"/><span class="grow min-w-0"><Link v-if="!relative.person.archivedPlaceholder" :href="memberUrl(relative.person.id)" class="member-detail-link">{{ relative.person.fullName }} <ArrowUpRight :size="13"/></Link><strong v-else>Archived Member</strong><small class="hint capitalize block">{{ relative.subtitle }}</small></span><RelationshipEdit v-if="canEdit && !relative.person.archived" :person="person" :parent-link="relative.parentLink" :partner-link="relative.partnerLink" :profile-is-child="relative.profileIsChild"/><Button v-if="canEdit && !relative.person.archived" variant="ghost" :disabled="linkBusy" :aria-label="'Unlink ' + relative.person.fullName" @click="unlink(relative.unlinkUrl,relative.person.fullName)">Unlink</Button></li></ul>
           </section>
         </div>
       </section>

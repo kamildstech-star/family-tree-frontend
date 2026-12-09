@@ -13,7 +13,7 @@ const props = defineProps<{person:Person|null}>()
 const page = usePage<Shared>()
 const form = useForm({
   full_name:props.person?.fullName ?? '', alternate_name:props.person?.alternateName ?? '',
-  gender:(props.person?.gender || 'unknown') as Gender, life_status:(props.person?.lifeStatus || 'unknown') as LifeStatus,
+  gender:(props.person?.gender === 'unspecified' ? 'unknown' : props.person?.gender || 'unknown') as Gender, life_status:(props.person?.lifeStatus || 'unknown') as LifeStatus,
   birth:{...(props.person?.birth ?? emptyDate())}, death:{...(props.person?.death ?? emptyDate())},
   birthplace:props.person?.birthplace ?? '', biography:props.person?.biography ?? '', photo_id:null as string|null, lock_version:props.person?.lockVersion,
 })

@@ -1,0 +1,9 @@
+# Family Chart adapter
+
+- Library: Family Chart 0.9.0; bundled and lazy-loaded only in Tree view. Its relationship arrays are a projection, not a persistence model.
+- Vue owns one container and updates the existing chart when the selected branch payload changes. Unmount disconnects its update callback and detaches the chart DOM. Reduced-motion users get instantaneous chart toolbar operations.
+- Version 0.9's type accepts only `M` and `F`. A renderer-only fallback position is used for other/unknown values, and the visible card treatment remains neutral. The adapter never turns that fallback into a fact or a parent role.
+- Real parent and spouse edges are passed separately. The library can place a co-parent differently or leave their context card off the drawing when no partnership is recorded. When projections have records absent from the chart, the UI directs users to List; every record that Laravel returned is available in Grid and List. The selected-person panel preserves the application's actual role labels.
+- The renderer builds its hierarchy before depth trimming. The adapter checks both directions for a cyclic or over-budget expansion, counts repeated paths and spouse occurrences, and returns a fallback with a smaller-depth option rather than merging profiles or changing canonical links.
+- Names and date labels are escaped before passing to the chart's HTML API. Photos use private same-origin Laravel paths. Code does not put family data into browser storage; Inertia's backend encrypts browser-history snapshots. On Back, a cached branch/profile/directory view refreshes from the server.
+- Orthogonal UI tests cover partial date display, canonical parentage, missing co-parent partnership, path caps, and HTML escaping. Actual sign-in/deep graph checks require the Laravel backend and a disposable MySQL database.

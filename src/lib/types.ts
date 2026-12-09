@@ -1,5 +1,5 @@
 export type LifeStatus = 'living' | 'deceased' | 'unknown'
-export type Gender = 'male' | 'female' | 'other' | 'unknown' | null
+export type Gender = 'male' | 'female' | 'other' | 'unknown' | 'unspecified' | null
 export interface LifeDate { year: number | null; month: number | null; day: number | null; precision: 'unknown' | 'year' | 'month' | 'day'; qualifier: 'exact' | 'about' }
 export interface Person {
   id: string; fullName: string; alternateName?: string | null; gender?: Gender; lifeStatus: LifeStatus
@@ -14,13 +14,14 @@ export interface Shared {
   auth?: { user?: AuthUser | null }
   flash?: { success?: string | null; error?: string | null }
   capabilities?: { canEdit?: boolean; canAdmin?: boolean }
-  family?: { displayName?: string; description?: string }
+  familyName?: string
+  family?: { displayName?: string; description?: string; displayTimezone?: string }
   [key: string]: unknown
 }
 export interface Branch {
   rootPersonId: string; scope: 'ancestors' | 'descendants'; depth: number; graphRevision: number
   persons: Person[]; parentRelationships: ParentLink[]; partnerships: Partnership[]
-  contextPersonIds: string[]; archivedPlaceholderIds: string[]
+  contextPersonIds: string[]; archivedPlaceholderIds: string[]; expansion?: {personId:string;hasMore:boolean}[]
   counts: { uniqueReturnedPeople: number; returnedBranchPeople: number; returnedContextPeople: number; returnedArchivedPlaceholders: number }
   limits: { truncated: boolean; reason?: string | null; configuredPersonCap: number; configuredRenderInstanceCap: number }
 }

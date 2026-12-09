@@ -32,7 +32,7 @@ function current(href: string) {
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="shell" :class="{ 'shell-collapsed': collapsed }">
     <aside class="sidebar" aria-label="Desktop navigation">
-      <Link href="/directory" class="brand" title="Family Tree"><span class="brand-mark"><Network :size="24"/></span><span class="sidebar-label"><strong>{{ page.props.family?.displayName || 'Family Tree' }}</strong><small>PRIVATE FAMILY ARCHIVE</small></span></Link>
+      <Link href="/directory" class="brand" title="Family Tree"><span class="brand-mark"><Network :size="24"/></span><span class="sidebar-label"><strong>{{ page.props.family?.displayName || page.props.familyName || 'Family Tree' }}</strong><small>PRIVATE FAMILY ARCHIVE</small></span></Link>
       <p class="nav-section sidebar-label">WORKSPACE</p>
       <nav aria-label="Main">
         <Link v-for="item in nav" :key="item.href" :href="item.href" :aria-current="current(item.href) ? 'page' : undefined" :title="item.label"><component :is="item.icon" :size="19" aria-hidden="true"/><span class="sidebar-label">{{ item.label }}</span></Link>
@@ -51,7 +51,7 @@ function current(href: string) {
             <DialogOverlay class="drawer-overlay"/>
             <DialogContent class="mobile-drawer">
               <DialogTitle class="sr-only">Navigation</DialogTitle><DialogDescription class="sr-only">Go to another page in the family archive.</DialogDescription>
-              <div class="drawer-heading"><Link href="/directory" class="brand" @click="open = false"><span class="brand-mark"><Network :size="22"/></span><strong>Family Tree</strong></Link><button class="icon-button" type="button" aria-label="Close navigation" @click="open = false"><X :size="20"/></button></div>
+              <div class="drawer-heading"><Link href="/directory" class="brand" @click="open = false"><span class="brand-mark"><Network :size="22"/></span><strong>{{ page.props.family?.displayName || page.props.familyName || 'Family Tree' }}</strong></Link><button class="icon-button" type="button" aria-label="Close navigation" @click="open = false"><X :size="20"/></button></div>
               <nav aria-label="Main"><Link v-for="item in nav" :key="item.href" :href="item.href" :aria-current="current(item.href) ? 'page' : undefined" @click="open = false"><component :is="item.icon" :size="19" aria-hidden="true"/>{{ item.label }}</Link></nav>
               <Link class="logout" href="/logout" method="post" as="button"><LogOut :size="18"/>Sign out</Link>
             </DialogContent>
