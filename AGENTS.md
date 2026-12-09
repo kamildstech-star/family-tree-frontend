@@ -26,4 +26,4 @@ npm run typecheck
 npm run build
 ```
 
-For a change to a user flow or Laravel contract, build from the backend with `bash scripts/build-frontend.sh ../family-tree-frontend` and test at the Laravel URL using fictional data. Cover the affected flow on desktop and mobile; for tree changes check that the same branch opens in Tree, Grid and List. Add a focused regression test for a bug. Report which checks passed and what you could not verify. Keep commits focused and don't deploy or change live settings as part of an ordinary code change.
+For a change to a user flow or Laravel contract, run Laravel on port 8000 and `npm run dev` from this checkout, then test at the Laravel URL using fictional data. Use the backend asset build script when verifying a release build. Cover the affected flow on desktop and mobile; for tree changes check that the same branch opens in Tree, Grid and List. Add a focused regression test for a bug. Report which checks passed and what you could not verify. Keep commits focused and don't deploy or change live settings as part of an ordinary code change.

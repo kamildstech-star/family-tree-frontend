@@ -3,17 +3,26 @@
 Vue 3 + Inertia 3 + TypeScript interface for the private Family Tree application.
 The companion [Laravel backend](https://github.com/kamildstech-star/family-tree-backend) supplies authentication, authorization, MySQL persistence, and private photos. This frontend isn't deployed as a separate authenticated SPA.
 
-## Develop and build
+## Local development without a build
 
-Use Node 22.13+ within the 22.x series or Node 24+. The lockfile was tested with Node 24.22.3. Run from this checkout:
+Use Node 22.13+ within the 22.x series or Node 24+. Clone the frontend and backend into sibling directories. Configure the backend using its README and keep Laravel running at `http://127.0.0.1:8000`. From this frontend checkout, run:
 
 ```bash
 npm ci
+npm run dev
+```
+
+Open [Laravel at 127.0.0.1:8000](http://127.0.0.1:8000), not port 5173. Vite serves the modules on port 5173 and registers them with Laravel through the ignored `public/hot` file. Changes to Vue files update the page without creating a production build. No frontend `.env` is required. If the backend is not a sibling named `family-tree-backend`, set the shell variable `FT_BACKEND_DIR` to its path before starting Vite (in PowerShell: `$env:FT_BACKEND_DIR = 'C:\path\to\backend'`). Stop Vite before using built assets; if Vite was forcibly closed and left a stale `public/hot`, remove that local file while Vite is stopped.
+
+## Testing and release builds
+
+```bash
 npm test
+npm run typecheck
 npm run build
 ```
 
-The build checks Vue/TypeScript before writing `dist/`. It has a `manifest.json` entry for `src/app.ts` and uses the public URL base `/build/`. Stage `dist/` into the Laravel application's `public/build/` using the backend's build instructions, then open the Laravel origin in a normal browser. Both repositories must come from compatible revisions. Neither build nor fixture scripts need real family records.
+The release build writes `dist/` with a `manifest.json` entry for `src/app.ts` and public URL base `/build/`. Install it with the backend release instructions. Neither development nor builds need real family records.
 
 ## Interface
 
