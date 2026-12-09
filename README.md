@@ -36,3 +36,15 @@ The release build writes `dist/` with a `manifest.json` entry for `src/app.ts` a
 The `family-chart` 0.9.0 adapter passes copied relationship arrays to the library and uses the canonical member ID only to select the Laravel-backed profile. The chart can omit non-spouse co-parent or overlapping context cards in a layout; Grid/List and the selected-person connections show the bounded server projection without inventing edges. The chart uses a neutral visual treatment for unknown gender, refuses excessive/cyclic path expansion before layout, exposes Tree/Grid/List controls, and retains ordinary text/keyboard navigation outside the chart.
 
 No browser test credentials or private data belong in this repository. See [renderer notes](docs/renderer.md) for limitations and the local checks.
+
+## Browser regressions
+
+With Composer dependencies installed in the sibling backend checkout, first stop the local Laravel and Vite servers. In the frontend checkout run:
+
+```bash
+npm ci --include=dev
+npx playwright install chromium
+npm run test:browser
+```
+
+The test starts both local servers on ports 8000 and 5173, uses a temporary SQLite database with fictional records, and stops them afterward. PHP needs SQLite for this test. It does not use your local family database, change either `.env`, or create a release build. The backend MySQL suite separately checks database locking.

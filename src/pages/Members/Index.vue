@@ -24,7 +24,8 @@ function search() { router.get('/members', { ...(query.value.trim()?{q:query.val
         <Button type="submit" variant="outline">Search</Button>
         <label v-if="page.props.capabilities?.canAdmin" class="check"><input v-model="archived" type="checkbox" @change="search"> Archived members</label>
       </form><p class="hint mt-3">{{ count }} {{ count === 1 ? 'record' : 'records' }}</p></div>
-      <div v-if="members?.data.length" class="table-wrap">
+      <template v-if="members?.data.length">
+      <div class="table-wrap members-desktop">
         <table><thead><tr><th scope="col">Name</th><th scope="col">Life dates</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
           <tr v-for="person in members.data" :key="person.id">
             <td><Link :href="memberUrl(person.id)" class="table-name"><Avatar :person="person" size="small"/><span>{{ person.fullName }}</span></Link></td>
@@ -33,6 +34,20 @@ function search() { router.get('/members', { ...(query.value.trim()?{q:query.val
           </tr>
         </tbody></table>
       </div>
+      <ul class="members-mobile" aria-label="Family members">
+        <li v-for="person in members.data" :key="person.id">
+          <Link :href="memberUrl(person.id)" class="members-mobile-link" :aria-label="'View profile for ' + person.fullName">
+            <Avatar :person="person" size="small"/>
+            <span class="members-mobile-details">
+              <strong>{{ person.fullName }}</strong>
+              <small class="hint">{{ lifeDates(person) || 'Dates not recorded' }}</small>
+              <span class="tag capitalize">{{ person.archived ? 'Archived' : person.lifeStatus }}</span>
+            </span>
+            <ChevronRight :size="18" aria-hidden="true"/>
+          </Link>
+        </li>
+      </ul>
+      </template>
       <div v-else class="empty-state mx-4 mb-4"><Users :size="27"/><h3>No members found</h3><p>{{ query ? 'Try a different name.' : 'Members will appear here once their profiles are added.' }}</p></div>
       <div v-if="(members?.last_page || 1) > 1" class="pagination"><Link v-if="members.prev_page_url" :href="members.prev_page_url" class="button button-outline"><ChevronLeft :size="16"/> Previous</Link><span>Page {{ members.current_page }} of {{ members.last_page }}</span><Link v-if="members.next_page_url" :href="members.next_page_url" class="button button-outline">Next <ChevronRight :size="16"/></Link></div>
     </section>

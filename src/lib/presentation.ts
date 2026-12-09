@@ -18,3 +18,7 @@ export function lifeDates(person: Person): string {
 export function initials(name: string): string { return name.trim().split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase() || '?' }
 export function memberUrl(id: string): string { return `/members/${encodeURIComponent(id)}` }
 export function treeUrl(id: string): string { return `/tree/${encodeURIComponent(id)}` }
+
+export function resolveBranchSelection(rootId: string, requestedId: string, people: ReadonlyMap<string, Person>): Person | undefined {
+  return people.get(requestedId) ?? people.get(rootId)
+}
